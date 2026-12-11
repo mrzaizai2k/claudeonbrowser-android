@@ -1,0 +1,6 @@
+# Build output and downloaded extension (Anthropic's code, ~24 MB per build)
+build/
+*.crx
+*.zip
+tests/node_modules/
+tests/package-lock.json

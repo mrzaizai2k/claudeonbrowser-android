@@ -1,0 +1,6 @@
+{
+  "name": "claude-vivaldi-tests",
+  "private": true,
+  "description": "Simulations for the Vivaldi Android patches",
+  "devDependencies": { "jsdom": "^26.0.0" }
+}
