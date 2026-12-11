@@ -1,4 +1,6 @@
-# Claude in Chrome on Vivaldi Android
+# claudeonbrowser-android
+
+Claude in Chrome on Vivaldi Android.
 
 Unofficial patches that make the Claude in Chrome extension (tested with 1.0.112) work in Vivaldi on Android, tested on a Galaxy Tab S8. Claude opens as a **resizable toolbar popup**, and dictation works.
 
