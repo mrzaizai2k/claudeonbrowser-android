@@ -33,6 +33,25 @@ Output goes to `build/`, which git ignores:
 
 ## Install on Android
 
+### Quick install with an AI agent
+
+Paste this into an AI coding agent that can run commands on your computer, such as Claude Code:
+
+```text
+Build and help me install the patched Claude in Chrome extension for Vivaldi on Android.
+
+1. Clone https://github.com/mrzaizai2k/claudeonbrowser-android and read README.md and build.sh before running anything.
+2. Check that bash, curl, unzip, perl, python3 and Node.js 18+ are available. Ask me before installing anything.
+3. Run ./build.sh, then tests/run.sh. There must be no FAIL lines. A warning that "the sender check the patch targets wasn't found" is expected with 1.0.112.
+4. Check that build/claude-tab/manifest.json has a version_name ending in "-vivaldi-android", and tell me the version. The patches were tested with 1.0.112.
+5. If the build stops with "expected exactly 1 match" or another error, the extension has probably changed. Don't remove or loosen the checks. Show me the error and suggest a fix.
+6. Give me the full path of build/claude-tab, then walk me through "Manual install" in README.md one step at a time. If adb is already set up and my tablet is connected, offer to copy the folder to its Download folder.
+
+Don't change the patches, and never ask for my Claude password or login token.
+```
+
+### Manual install
+
 1. Copy the whole `build/claude-tab` folder to the tablet. If you copy `claude-tab.zip` instead, extract it on the tablet first.
 2. In Vivaldi, open `vivaldi://extensions`.
 3. Remove the store version of Claude if it's installed. Both use the same extension ID, so they can't be installed together.
