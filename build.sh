@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the Vivaldi Android popup version of Claude in Chrome.
+# Builds the Vivaldi Android versions of Claude in Chrome.
 #
 # Usage: ./build.sh [SOURCE_DIR]
 #   SOURCE_DIR  an unmodified Claude in Chrome extension folder (with manifest.json).
@@ -8,9 +8,9 @@
 #
 # Output (in build/):
 #   claude-patched/       side panel build (Domdron's patch + getCurrent fix)
-#   claude-popup-resize/  popup, resizable, dictation fix (popup-p5, known to work)
-#   claude-popup-fast/    popup-p5 + direct open, preconnect, timing badge (popup-p7)
-#   claude-tab/           Claude opens directly as a tab on Android, no side panel attempt (tab-p8)
+#   claude-popup-resize/  popup, resizable, dictation fix
+#   claude-popup-fast/    the popup + direct open, preconnect, timing badge
+#   claude-tab/           Claude opens directly as a tab on Android, no side panel attempt (recommended)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 B="$HERE/build"
@@ -36,4 +36,4 @@ bash "$HERE/tab/build-tab.sh" "$B/claude-popup-resize" "$B/claude-tab"
 for d in claude-popup-resize claude-popup-fast claude-tab; do
   (cd "$B" && rm -f "$d.zip" && python3 -I -c "import shutil,sys; shutil.make_archive(sys.argv[1],'zip','.',sys.argv[1])" "$d")
 done
-echo "Done. Copy build/claude-popup-fast (or its .zip) to the tablet and Load unpacked."
+echo "Done. Copy build/claude-tab to the tablet and Load unpacked (see README.md)."

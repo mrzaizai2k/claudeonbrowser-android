@@ -1,8 +1,8 @@
-// Claude in Chrome: Vivaldi popup build, direct open (popup-p7)
+// Claude in Chrome: Vivaldi popup build, direct open
 //
 // The toolbar popup opens plain "sidepanel.html" (manifest default_popup).
 // Vivaldi Android does not open a popup whose manifest path has a query string
-// (p6 used "sidepanel.html?popup=1" and the popup never appeared), so the
+// (an earlier build used "sidepanel.html?popup=1" and the popup never appeared), so the
 // popup is recognized here instead: sidepanel.html with no tabId, no mode and
 // no mcpPermissionOnly can only be our popup (this build never opens a side
 // panel, and the extension's own windows always carry one of those params).

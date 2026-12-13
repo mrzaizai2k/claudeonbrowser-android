@@ -12,7 +12,7 @@
 //     storage.session by vivaldi-sidepanel-patch.js in the service worker), or
 //   - the bound tab doesn't exist (anymore): then the active tab is used.
 
-// Patch p2 (for 1.0.112+): the panel refuses to render ("Claude isn't available
+// For 1.0.112+: the panel refuses to render ("Claude isn't available
 // on this page") when chrome.tabs.getCurrent() returns a tab and
 // chrome.runtime.getContexts({SIDE_PANEL}) is empty, which is always the case in
 // Vivaldi. In a side panel (sidepanel.html?tabId=N, not ?mode=window or the MCP

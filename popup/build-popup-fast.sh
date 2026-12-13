@@ -36,7 +36,7 @@ open(p, "w").write(s)
 
 p = os.path.join(out, "manifest.json"); m = json.load(open(p))
 m["action"]["default_popup"] = "sidepanel.html"  # no query string: Vivaldi Android will not open it
-m["version_name"] = m["version"] + "-vivaldi-popup-p7"
+m["version_name"] = m["version"] + "-vivaldi-popup-fast"
 json.dump(m, open(p, "w"), indent=2, ensure_ascii=False)
 print("built", m["version_name"])
 EOF

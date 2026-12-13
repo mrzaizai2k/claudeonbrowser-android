@@ -78,7 +78,7 @@ p = os.path.join(out, "manifest.json")
 m = json.load(open(p))
 m.get("action", {}).pop("default_popup", None)
 m.setdefault("web_accessible_resources", []).append({"resources": ["sidepanel.html"], "matches": ["<all_urls>"], "use_dynamic_url": False})
-m["version_name"] = m["version"] + "-vivaldi-float-p4"
+m["version_name"] = m["version"] + "-vivaldi-float"
 json.dump(m, open(p, "w"), indent=2, ensure_ascii=False)
 print("built", m["version_name"])
 EOF

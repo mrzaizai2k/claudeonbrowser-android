@@ -1,4 +1,4 @@
-// Claude in Chrome: Vivaldi floating box (unofficial patch, build float-p3)
+// Claude in Chrome: Vivaldi floating box (unofficial patch)
 //
 // Injected into the page by the service worker when you tap the Claude icon.
 // Shows the Claude panel (sidepanel.html) in a floating, draggable, resizable box.

@@ -2,32 +2,60 @@
 
 Claude in Chrome on Vivaldi Android.
 
-Unofficial patches that make the Claude in Chrome extension (tested with 1.0.112) work in Vivaldi on Android, tested on a Galaxy Tab S8. Claude opens as a **resizable toolbar popup**, and dictation works.
+Unofficial patches that make the Claude in Chrome extension work in Vivaldi on Android. Claude opens in its own **browser tab**, one per page you use it on, and dictation works. There is also a build that opens Claude as a resizable toolbar popup.
 
-Not affiliated with Anthropic or Vivaldi. The patched extension doesn't auto-update. Rebuild it when a new version comes out.
+Tested with Claude in Chrome 1.0.112 on a Galaxy Tab S8.
 
-## Build
+> Not affiliated with Anthropic or Vivaldi. This repo holds only the patches and build scripts. The extension itself belongs to Anthropic, and the build script downloads it from Google's update server.
+
+## Build it yourself
+
+You need a computer with Linux, macOS or Windows with WSL (tested on WSL), plus `bash`, `curl`, `unzip`, `perl` and `python3`. The tests also need Node.js 18 or later.
 
 ```bash
-./build.sh                 # downloads the current extension from Google's update server
-./build.sh path/to/ext     # or use an unpacked extension folder you already have
+git clone https://github.com/mrzaizai2k/claudeonbrowser-android.git
+cd claudeonbrowser-android
+./build.sh                 # downloads the current extension and patches it
 ```
+
+To patch an unpacked copy you already have, run `./build.sh path/to/extension`.
+
+The patches look for exact pieces of Anthropic's code. If a newer version changed them, the build stops with an error such as `expected exactly 1 match`. In that case, use a copy of 1.0.112 or update the patch.
 
 Output goes to `build/`, which git ignores:
 
 | Folder | What it is | Status on the tablet |
 |---|---|---|
-| `claude-popup-fast/` | popup-p7: popup-p5 + direct open, early claude.ai connection, timing badge | waiting for test |
-| `claude-popup-resize/` | popup-p5: resizable popup, dictation fix | works |
-| `claude-patched/` | side panel build | panel shows as a tab; not used |
+| `claude-tab/` | **Recommended.** Claude opens as a tab | Works. The first load of a Claude tab is slow (see below) |
+| `claude-popup-resize/` | Resizable popup with the dictation fix | Works. Reloads each time it opens |
+| `claude-popup-fast/` | The popup, with faster opening and a timing badge | Not tested on a tablet |
+| `claude-patched/` | Side panel build, the base for the others | Opens as a tab; not meant for daily use |
 
-Install: copy the folder to the tablet, then go to `vivaldi://extensions`, remove the store version of Claude, turn on Developer mode, tap **Load unpacked** and pick the folder. The extension ID stays the same, so sign-in works.
+## Install on Android
+
+1. Copy the whole `build/claude-tab` folder to the tablet. If you copy `claude-tab.zip` instead, extract it on the tablet first.
+2. In Vivaldi, open `vivaldi://extensions`.
+3. Remove the store version of Claude if it's installed. Both use the same extension ID, so they can't be installed together.
+4. Turn on **Developer mode**, tap **Load unpacked** and pick the folder that contains `manifest.json`.
+5. Open a web page, tap the Claude icon and sign in.
+
+Keep the folder on the tablet after installing. The patched extension doesn't auto-update: to update, build again, replace the folder and reload the extension.
+
+## Good to know
+
+- **Slow first load.** A new Claude tab took 17 to 46 seconds to load on the test tablet. Going back to a Claude tab that's already open doesn't reload it. Measurements point to loading the extension's own files, but the cause isn't confirmed.
+- **Timing badge.** The ⏱ badge at the bottom left shows the load time. Tap it for details, or to close it. Its log stays on the device unless you copy it.
+- **Login is kept on disk.** On Android, the tab build saves the login refresh token in the extension's local storage, so you stay signed in after Android closes Vivaldi. Anyone who can read the browser's data could use it. Sign out of Claude before lending or selling the device.
+- **Broad permissions.** Claude in Chrome can read and act on the pages you visit. Build it yourself, or only install a copy from someone you trust.
 
 ## Tests
 
 ```bash
-tests/run.sh               # runs Node/jsdom simulations against build/
+./build.sh
+tests/run.sh               # Node/jsdom simulations against build/, about 1 minute
 ```
+
+There should be no `FAIL` lines. These are simulations on a computer and don't replace a test on a real tablet.
 
 ## What each patch fixes
 
@@ -40,6 +68,13 @@ tests/run.sh               # runs Node/jsdom simulations against build/
 | "Dictation lost its connection" (voice auth rule matches only `TAB_ID_NONE`) | Add the panel's tab id to DNR rules 100/101 | `popup/vivaldi-voice-fix.js` |
 | Popup too big, fixed size | Corner grip, −/+ buttons, size remembered (320×360 to 800×600) | `popup/popup-size.js` |
 | Slow open | No redirect page, preconnect to claude.ai, timing badge | `popup/popup-direct.js`, `popup/popup-timing.js` |
+| Icon tap takes ~35 s (side panel attempt hangs on Android) | On Android, `sidePanel.open` opens or reuses a Claude tab at once; `setOptions` no-op; auto-open off | `tab/vivaldi-android-open.js` |
+| Link to `sidepanel.html` without `tabId` is slow | Pick the page from storage or the last used tab, 1 s limit | `tab/tab-direct.js` |
+| Claude takes ~35 s to load (suspect: silent sign-in through `launchWebAuthFlow`, 30 s + 5 s timeout) | On Android the silent sign-in fails at once | `tab/build-tab.sh` (patches `assets/earlyRequests-*.js`) |
+| Login lost when Android kills Vivaldi (token only in `storage.session`) | On Android, turn on the extension's own disk copy of the refresh token (`cic_ext_disk_refresh_token`) | `tab/build-tab.sh` |
+| Unknown which step is slow | Records calls of 500 ms or more; badge in the Claude tab shows load time and slowest call, tap for the list and Copy. The list also has storage speed, storage size (names and sizes only), page-open and code timing | `tab/vivaldi-trace.js` |
+| Reads of `features` from `storage.local` took ~4 s each in some loads | Serve `features` from a copy in `storage.session`; the worker keeps the copy in step | `tab/vivaldi-fast-store.js` |
+| One Claude tab reloads on every page change | One Claude tab per page (max 3, least recently used is reused), asked not to be discarded; Claude tabs don't rebind themselves | `tab/vivaldi-android-open.js` |
 
 ## Lessons from testing on the tablet
 

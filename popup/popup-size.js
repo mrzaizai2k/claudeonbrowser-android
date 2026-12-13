@@ -1,4 +1,4 @@
-// Claude in Chrome: Vivaldi popup build, resizable popup (popup-p5)
+// Claude in Chrome: Vivaldi popup build, resizable popup
 //
 // Runs in sidepanel.html when it is shown in the toolbar popup (?popup=1).
 // A popup sizes itself to its page, so the page's size is the popup's size.

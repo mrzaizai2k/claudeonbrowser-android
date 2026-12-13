@@ -1,4 +1,4 @@
-// Claude in Chrome: Vivaldi popup build, open-time badge (popup-p6)
+// Claude in Chrome: Vivaldi popup build, open-time badge
 //
 // Shows how long the popup took to open, split into the extension's part
 // (until the claude.ai frame is created) and claude.ai's part (until that

@@ -1,4 +1,4 @@
-// Claude in Chrome: Vivaldi tab build, direct link (tab-p8)
+// Claude in Chrome: Vivaldi tab build, direct link
 //
 // sidepanel.html opened without ?tabId= (a bookmark or a typed link) must know
 // which page to work on. Before the app bundle runs, find that tab within 1 s:

@@ -1,4 +1,4 @@
-// Claude in Chrome: Vivaldi floating box, service worker part (build float-p3)
+// Claude in Chrome: Vivaldi floating box, service worker part
 //
 // Loaded after vivaldi-sidepanel-patch.js and before Anthropic's bundle.
 //  1. The toolbar icon (and the toggle shortcut) shows/hides a floating box in

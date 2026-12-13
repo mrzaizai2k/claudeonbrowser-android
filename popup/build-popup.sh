@@ -68,7 +68,7 @@ patch_one("lastWindow-*.js", 'void 0:(await chrome.tabs.getCurrent())?.id;',
 
 p = os.path.join(out, "manifest.json"); m = json.load(open(p))
 m["action"]["default_popup"] = "popup.html"
-m["version_name"] = m["version"] + "-vivaldi-popup-p5"
+m["version_name"] = m["version"] + "-vivaldi-popup"
 json.dump(m, open(p, "w"), indent=2, ensure_ascii=False)
 print("built", m["version_name"])
 EOF
