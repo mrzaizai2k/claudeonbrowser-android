@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the Vivaldi Android versions of Claude in Chrome.
+# Builds Claude in Chrome for Vivaldi Android. Claude opens in its own browser tab.
 #
 # Usage: ./build.sh [SOURCE_DIR]
 #   SOURCE_DIR  an unmodified Claude in Chrome extension folder (with manifest.json).
@@ -7,10 +7,8 @@
 #               server into build/original.
 #
 # Output (in build/):
-#   claude-patched/       side panel build (Domdron's patch + getCurrent fix)
-#   claude-popup-resize/  popup, resizable, dictation fix
-#   claude-popup-fast/    the popup + direct open, preconnect, timing badge
-#   claude-tab/           Claude opens directly as a tab on Android, no side panel attempt (recommended)
+#   claude-tab/      the extension, for "Load unpacked"
+#   claude-tab.zip   the same folder, zipped
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 B="$HERE/build"
@@ -28,12 +26,11 @@ if [ -z "$SRC" ]; then
 fi
 [ -f "$SRC/manifest.json" ] || { echo "No manifest.json in $SRC" >&2; exit 1; }
 
-bash "$HERE/patch/patch.sh" "$SRC" "$B/claude-patched"
-bash "$HERE/popup/build-popup.sh" "$B/claude-patched" "$B/claude-popup-resize"
-bash "$HERE/popup/build-popup-fast.sh" "$B/claude-popup-resize" "$B/claude-popup-fast"
-bash "$HERE/tab/build-tab.sh" "$B/claude-popup-resize" "$B/claude-tab"
+# Intermediate step (sender.tab fix and panel rebind), not a release.
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+bash "$HERE/patch/patch.sh" "$SRC" "$TMP/patched" >/dev/null
+bash "$HERE/tab/build-tab.sh" "$TMP/patched" "$B/claude-tab"
 
-for d in claude-popup-resize claude-popup-fast claude-tab; do
-  (cd "$B" && rm -f "$d.zip" && python3 -I -c "import shutil,sys; shutil.make_archive(sys.argv[1],'zip','.',sys.argv[1])" "$d")
-done
+(cd "$B" && rm -f claude-tab.zip && python3 -I -c "import shutil; shutil.make_archive('claude-tab','zip','.','claude-tab')")
 echo "Done. Copy build/claude-tab to the tablet and Load unpacked (see README.md)."

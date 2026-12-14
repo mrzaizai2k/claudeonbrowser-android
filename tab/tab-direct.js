@@ -9,7 +9,7 @@
 
 (() => {
   const q = new URLSearchParams(location.search);
-  if (q.has("tabId") || q.has("mode") || q.has("mcpPermissionOnly") || q.has("popup")) return;
+  if (q.has("tabId") || q.has("mode") || q.has("mcpPermissionOnly")) return;
   const PANEL_TAB_KEY = "vivaldiPanelTabId";
   const TIMEOUT_MS = 1000;
   const self = location.href.split("?")[0];

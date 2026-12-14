@@ -44,7 +44,7 @@ function page(search, { stored, storageHangs = false, existing = [77, 10, 11] } 
   const ms = Date.now() - t0;
   ok(w.location.search === "?tabId=11" && ms < 1300, `storage hangs: falls back after ${ms} ms (limit ~1 s) -> ${w.location.search}`);
 
-  for (const s of ["?tabId=5", "?mode=window", "?popup=1", "?mcpPermissionOnly=true"]) {
+  for (const s of ["?tabId=5", "?mode=window", "?mcpPermissionOnly=true"]) {
     w = page(s, { stored: 77 });
     ok(w.location.search === s && w.__vivaldiTabReady === undefined, "untouched: " + s);
   }

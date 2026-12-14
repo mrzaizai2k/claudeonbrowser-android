@@ -2,7 +2,7 @@
 //
 // Dictation's websocket gets its sign-in from a network rule that only matches
 // requests made outside any tab (tabIds:[TAB_ID_NONE]). In Vivaldi the Claude
-// panel/popup lives in a tab, so the rule never matched and dictation failed
+// panel lives in a tab, so the rule never matched and dictation failed
 // with "Dictation lost its connection". We add the tab ids of open Claude
 // panels to that rule. It still applies only to Claude's own voice URL.
 

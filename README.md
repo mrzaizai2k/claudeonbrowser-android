@@ -2,7 +2,7 @@
 
 Claude in Chrome on Vivaldi Android.
 
-Unofficial patches that make the Claude in Chrome extension work in Vivaldi on Android. Claude opens in its own **browser tab**, one per page you use it on, and dictation works. There is also a build that opens Claude as a resizable toolbar popup.
+Unofficial patches that make the Claude in Chrome extension work in Vivaldi on Android. Claude opens in its own **browser tab**, one per page you use it on, and dictation works.
 
 Tested with Claude in Chrome 1.0.112 on a Galaxy Tab S8.
 
@@ -22,14 +22,7 @@ To patch an unpacked copy you already have, run `./build.sh path/to/extension`.
 
 The patches look for exact pieces of Anthropic's code. If a newer version changed them, the build stops with an error such as `expected exactly 1 match`. In that case, use a copy of 1.0.112 or update the patch.
 
-Output goes to `build/`, which git ignores:
-
-| Folder | What it is | Status on the tablet |
-|---|---|---|
-| `claude-tab/` | **Recommended.** Claude opens as a tab | Works. The first load of a Claude tab is slow (see below) |
-| `claude-popup-resize/` | Resizable popup with the dictation fix | Works. Reloads each time it opens |
-| `claude-popup-fast/` | The popup, with faster opening and a timing badge | Not tested on a tablet |
-| `claude-patched/` | Side panel build, the base for the others | Opens as a tab; not meant for daily use |
+The result is `build/claude-tab/`, plus the same folder zipped as `build/claude-tab.zip`. Git ignores `build/`.
 
 ## Install on Android
 
@@ -64,14 +57,14 @@ Keep the folder on the tablet after installing. The patched extension doesn't au
 
 - **Slow first load.** A new Claude tab took 17 to 46 seconds to load on the test tablet. Going back to a Claude tab that's already open doesn't reload it. Measurements point to loading the extension's own files, but the cause isn't confirmed.
 - **Timing badge.** The ⏱ badge at the bottom left shows the load time. Tap it for details, or to close it. Its log stays on the device unless you copy it.
-- **Login is kept on disk.** On Android, the tab build saves the login refresh token in the extension's local storage, so you stay signed in after Android closes Vivaldi. Anyone who can read the browser's data could use it. Sign out of Claude before lending or selling the device.
+- **Login is kept on disk.** On Android, the extension saves the login refresh token in the extension's local storage, so you stay signed in after Android closes Vivaldi. Anyone who can read the browser's data could use it. Sign out of Claude before lending or selling the device.
 - **Broad permissions.** Claude in Chrome can read and act on the pages you visit. Build it yourself, or only install a copy from someone you trust.
 
 ## Tests
 
 ```bash
 ./build.sh
-tests/run.sh               # Node/jsdom simulations against build/, about 1 minute
+tests/run.sh               # Node/jsdom simulations against build/claude-tab, about 1 minute
 ```
 
 There should be no `FAIL` lines. These are simulations on a computer and don't replace a test on a real tablet.
@@ -82,11 +75,9 @@ There should be no `FAIL` lines. These are simulations on a computer and don't r
 |---|---|---|
 | Vivaldi hosts the panel in a tab, so the worker refuses it (`sender.tab` set): "Can't reach the Claude extension" | Strip `sender.tab` for the panel's own messages and ports | `patch/vivaldi-sidepanel-patch.js` (Domdron) |
 | Panel keeps the first `?tabId=` | Rebind to the tab where the icon was tapped | `patch/vivaldi-panel-rebind.js` (Domdron, extended) |
-| "Claude isn't available on this page" (`getContexts` returns nothing) | Patch `BJe()` in `assets/boot-*.js`: panel mode counts as a side panel | `popup/build-popup.sh` |
-| "Close own tab" helper could close the user's page | Patch it in `assets/lastWindow-*.js` | `popup/build-popup.sh` |
-| "Dictation lost its connection" (voice auth rule matches only `TAB_ID_NONE`) | Add the panel's tab id to DNR rules 100/101 | `popup/vivaldi-voice-fix.js` |
-| Popup too big, fixed size | Corner grip, −/+ buttons, size remembered (320×360 to 800×600) | `popup/popup-size.js` |
-| Slow open | No redirect page, preconnect to claude.ai, timing badge | `popup/popup-direct.js`, `popup/popup-timing.js` |
+| "Claude isn't available on this page" (`getContexts` returns nothing) | Patch `BJe()` in `assets/boot-*.js`: panel mode counts as a side panel | `tab/build-tab.sh` |
+| "Close own tab" helper could close the user's page | Patch it in `assets/lastWindow-*.js` | `tab/build-tab.sh` |
+| "Dictation lost its connection" (voice auth rule matches only `TAB_ID_NONE`) | Add the panel's tab id to DNR rules 100/101 | `tab/vivaldi-voice-fix.js` |
 | Icon tap takes ~35 s (side panel attempt hangs on Android) | On Android, `sidePanel.open` opens or reuses a Claude tab at once; `setOptions` no-op; auto-open off | `tab/vivaldi-android-open.js` |
 | Link to `sidepanel.html` without `tabId` is slow | Pick the page from storage or the last used tab, 1 s limit | `tab/tab-direct.js` |
 | Claude takes ~35 s to load (suspect: silent sign-in through `launchWebAuthFlow`, 30 s + 5 s timeout) | On Android the silent sign-in fails at once | `tab/build-tab.sh` (patches `assets/earlyRequests-*.js`) |
@@ -99,8 +90,8 @@ There should be no `FAIL` lines. These are simulations on a computer and don't r
 
 - Vivaldi Android doesn't open a popup whose manifest path has a query string (`sidepanel.html?popup=1`). Keep manifest paths plain.
 - Replacing `chrome.tabs.getCurrent` isn't reliable there. Patch the check in the bundle instead.
-- A popup is destroyed on close, so each open restarts claude.ai and reloads the chat. This can be trimmed but not cached.
-- The in-page floating box (`float/`) didn't work on the tablet. It's kept for reference and isn't part of `build.sh`.
+- A toolbar popup is destroyed on close, so each open restarts claude.ai and reloads the chat. A tab stays loaded, which is why this project uses tabs.
+- A floating box inside the page didn't work on the tablet.
 
 ## Credits
 
